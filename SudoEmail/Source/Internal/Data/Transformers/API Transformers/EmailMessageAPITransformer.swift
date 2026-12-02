@@ -81,7 +81,7 @@ struct EmailMessageAPITransformer {
 
     /// Transform a email message entity into an email message result of the SDK.
     func transform(_ entity: EmailMessageEntity) -> EmailMessage {
-        /// Mapping to messageId is correct as the internal `id` is used internally only.
+        // Mapping to messageId is correct as the internal `id` is used internally only.
         let id = entity.id
         let clientRefid = entity.clientRefId
         let owner = entity.owner
@@ -109,6 +109,7 @@ struct EmailMessageAPITransformer {
         let hasAttachments = entity.hasAttachments
         let encryptionStatus = entity.encryptionStatus
         let date = entity.date
+        let unsubscribe = entity.unsubscribe
         return EmailMessage(
             id: id,
             clientRefId: clientRefid,
@@ -136,13 +137,14 @@ struct EmailMessageAPITransformer {
             subject: subject,
             hasAttachments: hasAttachments,
             encryptionStatus: encryptionStatus,
-            date: date
+            date: date,
+            unsubscribe: unsubscribe
         )
     }
 
     /// Transform a partial email message entity into a partial email message result of the SDK.
     func transform(_ entity: PartialEmailMessageEntity) -> PartialEmailMessage {
-        /// Mapping to messageId is correct as the internal `id` is used internally only.
+        // Mapping to messageId is correct as the internal `id` is used internally only.
         let id = entity.id
         let clientRefid = entity.clientRefId
         let owner = entity.owner

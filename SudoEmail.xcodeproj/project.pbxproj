@@ -909,6 +909,7 @@
 		9F8673AB2B6C7BDB00B9950E /* DefaultBlockedAddressRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultBlockedAddressRepository.swift; sourceTree = "<group>"; };
 		9F8673AD2B6C962D00B9950E /* EmailAddressParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailAddressParser.swift; sourceTree = "<group>"; };
 		9F8673AF2B6C9A1300B9950E /* StringHasher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StringHasher.swift; sourceTree = "<group>"; };
+		9F8CBE8630BE49FA0090B2FF /* EmailMessageUnsubscribeHeaders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailMessageUnsubscribeHeaders.swift; sourceTree = "<group>"; };
 		9F8E81BA2F7B666700E7B33B /* ListDraftEmailMessageMetadataForEmailAddressIdUseCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListDraftEmailMessageMetadataForEmailAddressIdUseCase.swift; sourceTree = "<group>"; };
 		9F92A0272BF56FBC000C0CBD /* UpdatedEmailMessageResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdatedEmailMessageResult.swift; sourceTree = "<group>"; };
 		9F92A0292BF5764F000C0CBD /* UpdateEmailMessagesStatusApiTransformer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateEmailMessagesStatusApiTransformer.swift; sourceTree = "<group>"; };
@@ -1307,6 +1308,7 @@
 			isa = PBXGroup;
 			children = (
 				5D419FB32C1BE7D900F3DE4A /* EmailAddressAndName.swift */,
+				9F8CBE8630BE49FA0090B2FF /* EmailMessageUnsubscribeHeaders.swift */,
 				5D86DB5B2C17DEE40061BF58 /* EmailServiceNotificationType.swift */,
 				5D86DAB82C0EB4920061BF58 /* EncryptionStatus.swift */,
 				41EC16342D93C4F000A9923D /* PublicKeyFormat.swift */,

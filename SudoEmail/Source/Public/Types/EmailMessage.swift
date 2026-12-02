@@ -118,6 +118,9 @@ public struct EmailMessage: Equatable, Sendable {
     /// Date timestamp of when the message was sent
     public var date: Date?
 
+    /// Object containing any List-Unsubscribe headers associated with the message
+    public var unsubscribe: EmailMessageUnsubscribeHeaders?
+
     /// Initialize an instance of `EmailMessage`.
     public init(
         id: String,
@@ -146,7 +149,8 @@ public struct EmailMessage: Equatable, Sendable {
         subject: String?,
         hasAttachments: Bool,
         encryptionStatus: EncryptionStatus,
-        date: Date?
+        date: Date?,
+        unsubscribe: EmailMessageUnsubscribeHeaders?
     ) {
         self.id = id
         self.clientRefId = clientRefId
@@ -175,6 +179,7 @@ public struct EmailMessage: Equatable, Sendable {
         self.hasAttachments = hasAttachments
         self.encryptionStatus = encryptionStatus
         self.date = date
+        self.unsubscribe = unsubscribe
     }
 }
 

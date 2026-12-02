@@ -54,13 +54,12 @@ class ProvisionEmailAccountUseCase {
     /// - Throws: `SudoEmailError`; see `ProvisioningKeyProvider.key(forKeyId:)` for the key errors.
     func execute(withInput input: ProvisionEmailAddressInput) async throws -> EmailAccountEntity {
         let key = try await keyProvider.key(forKeyId: input.keyId)
-        let emailAccount = try await emailAccountRepository.createWithEmailAddress(
+        return try await emailAccountRepository.createWithEmailAddress(
             input.emailAddress,
             publicKey: key.publicKey,
             ownershipProofToken: input.ownershipProofToken,
             displayName: input.displayName,
             onDefinitiveRejection: { keyProvider.discardRejectedKey(key) }
         )
-        return emailAccount
     }
 }

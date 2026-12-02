@@ -122,6 +122,9 @@ struct EmailMessageEntity: Equatable {
 
     /// Date timestamp of when the message was sent
     var date: Date?
+
+    /// Object containing any List-Unsubscribe headers associated with the message
+    var unsubscribe: EmailMessageUnsubscribeHeaders?
 }
 
 /// Core entity representation of an email message without unsealed attributes business rule. Depicts the meta data of an email message.

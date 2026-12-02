@@ -64,9 +64,7 @@ class DefaultEmailAliasRepository: EmailAliasRepository, Repository {
         let result = try await perform(mutation, onDefinitiveRejection: onDefinitiveRejection)
 
         let transformer = EmailAliasEntityTransformer(deviceKeyWorker: deviceKeyWorker)
-        let unsealedEmailMask = try transformer.transform(result)
-
-        return unsealedEmailMask
+        return try transformer.transform(result)
     }
 
     /// Build the mutation that provisions an email alias, sealing its metadata.
@@ -141,16 +139,14 @@ class DefaultEmailAliasRepository: EmailAliasRepository, Repository {
     func deprovisionEmailAlias(emailAliasId: String) async throws -> EmailAliasEntity {
         logger.debug("Deprovisioning email alias with ID: \(emailAliasId)")
         let deprovisionEmailMaskInput = GraphQL.DeprovisionEmailMaskInput(
-            emailMaskId: emailAliasId,
+            emailMaskId: emailAliasId
         )
 
         let mutation = GraphQL.DeprovisionEmailMaskMutation(input: deprovisionEmailMaskInput)
         let result = try await perform(mutation)
 
         let transformer = EmailAliasEntityTransformer(deviceKeyWorker: deviceKeyWorker)
-        let unsealedEmailMask = try transformer.transform(result)
-
-        return unsealedEmailMask
+        return try transformer.transform(result)
     }
 
     func updateEmailAlias(
@@ -207,39 +203,33 @@ class DefaultEmailAliasRepository: EmailAliasRepository, Repository {
         let result = try await perform(mutation)
 
         let transformer = EmailAliasEntityTransformer(deviceKeyWorker: deviceKeyWorker)
-        let unsealedEmailMask = try transformer.transform(result)
-
-        return unsealedEmailMask
+        return try transformer.transform(result)
     }
 
     func enableEmailAlias(emailAliasId: String) async throws -> EmailAliasEntity {
         logger.debug("Enabling email alias with ID: \(emailAliasId)")
         let enableEmailMaskInput = GraphQL.EnableEmailMaskInput(
-            emailMaskId: emailAliasId,
+            emailMaskId: emailAliasId
         )
 
         let mutation = GraphQL.EnableEmailMaskMutation(input: enableEmailMaskInput)
         let result = try await perform(mutation)
 
         let transformer = EmailAliasEntityTransformer(deviceKeyWorker: deviceKeyWorker)
-        let unsealedEmailMask = try transformer.transform(result)
-
-        return unsealedEmailMask
+        return try transformer.transform(result)
     }
 
     func disableEmailAlias(emailAliasId: String) async throws -> EmailAliasEntity {
         logger.debug("Disabling email alias with ID: \(emailAliasId)")
         let disableEmailMaskInput = GraphQL.DisableEmailMaskInput(
-            emailMaskId: emailAliasId,
+            emailMaskId: emailAliasId
         )
 
         let mutation = GraphQL.DisableEmailMaskMutation(input: disableEmailMaskInput)
         let result = try await perform(mutation)
 
         let transformer = EmailAliasEntityTransformer(deviceKeyWorker: deviceKeyWorker)
-        let unsealedEmailMask = try transformer.transform(result)
-
-        return unsealedEmailMask
+        return try transformer.transform(result)
     }
 
     func verifyExternalEmailAddress(emailAddress: String, emailAliasId: String, verificationCode: String?) async throws -> VerifyExternalEmailAddressResultEntity {

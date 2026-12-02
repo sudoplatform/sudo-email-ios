@@ -23,6 +23,7 @@ struct Rfc822Header: Decodable {
     var date: Date?
     var inReplyTo: String?
     var references: [String]?
+    var unsubscribe: EmailMessageUnsubscribeHeaders?
 }
 
 class EmailRFC822HeaderCodec {
