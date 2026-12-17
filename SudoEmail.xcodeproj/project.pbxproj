@@ -53,11 +53,11 @@
 		51FE73C02C35257900A5D57B /* basic_email.eml in Resources */ = {isa = PBXBuildFile; fileRef = 51FE73B62C35257900A5D57B /* basic_email.eml */; };
 		5D22F3DB2C1A3A4000AE54C9 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 841E5CB323418ABD004219B9 /* AppDelegate.swift */; };
 		5D22F3DC2C1A3A4000AE54C9 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 841E5CB523418ABD004219B9 /* ViewController.swift */; };
-		5D22F3DE2C1A3A4000AE54C9 /* (null) in Frameworks */ = {isa = PBXBuildFile; };
+		5D22F3DE2C1A3A4000AE54C9 /* BuildFile in Frameworks */ = {isa = PBXBuildFile; };
 		5D22F3E22C1A3A4000AE54C9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 841E5CBA23418ABF004219B9 /* Assets.xcassets */; };
 		5D22F3E32C1A3A4000AE54C9 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 841E5CBC23418ABF004219B9 /* LaunchScreen.storyboard */; };
 		5D22F3E42C1A3A4000AE54C9 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 841E5CB723418ABD004219B9 /* Main.storyboard */; };
-		5D22F3E72C1A3A4000AE54C9 /* (null) in Embed Frameworks */ = {isa = PBXBuildFile; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		5D22F3E72C1A3A4000AE54C9 /* BuildFile in Embed Frameworks */ = {isa = PBXBuildFile; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		5D22F4032C1A3A6200AE54C9 /* DefaultSudoEmailNotifiableClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D22F4022C1A3A6200AE54C9 /* DefaultSudoEmailNotifiableClientTests.swift */; };
 		5D86DB4D2C15595B0061BF58 /* Logger+Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D86DB4C2C15595B0061BF58 /* Logger+Tests.swift */; };
 		5D86DB4F2C1559B90061BF58 /* MockKeyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D86DB4E2C1559B90061BF58 /* MockKeyManager.swift */; };
@@ -175,6 +175,7 @@
 		84F652A924A9A41F009EDD3A /* MockFetchEmailAccountUseCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84F652A824A9A41F009EDD3A /* MockFetchEmailAccountUseCase.swift */; };
 		84F652AD24A9AC42009EDD3A /* FetchEmailAccountUseCaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84F652AC24A9AC42009EDD3A /* FetchEmailAccountUseCaseTests.swift */; };
 		84F652AF24A9B602009EDD3A /* GetEmailAddressByIdIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84F652AE24A9B602009EDD3A /* GetEmailAddressByIdIntegrationTests.swift */; };
+		8B77E050E7CFB74228F3010F /* MockDraftSealingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B125F331F1E99EDB2FE3B9F /* MockDraftSealingService.swift */; };
 		942A84DD529827DE0800C1F0 /* CreateSingletonKeysIfAbsentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 179B8029D373AD11772937BC /* CreateSingletonKeysIfAbsentTests.swift */; };
 		952BDA552901231B00C63A4C /* MockGetDraftEmailMessageUseCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 952BDA542901231B00C63A4C /* MockGetDraftEmailMessageUseCase.swift */; };
 		952BDA5729012AC900C63A4C /* GetDraftEmailMessageUseCaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 952BDA5629012AC900C63A4C /* GetDraftEmailMessageUseCaseTests.swift */; };
@@ -399,7 +400,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
-				5D22F3E72C1A3A4000AE54C9 /* (null) in Embed Frameworks */,
+				5D22F3E72C1A3A4000AE54C9 /* BuildFile in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -539,6 +540,7 @@
 		5DDE24692C045C6100387540 /* DeviceKeyWorker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceKeyWorker.swift; sourceTree = "<group>"; };
 		5DDE246B2C04647600387540 /* MockServiceKeyWorker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockServiceKeyWorker.swift; sourceTree = "<group>"; };
 		5DDE246D2C04659D00387540 /* DefaultServiceKeyWorkerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultServiceKeyWorkerTests.swift; sourceTree = "<group>"; };
+		7B125F331F1E99EDB2FE3B9F /* MockDraftSealingService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MockDraftSealingService.swift; sourceTree = "<group>"; };
 		7E7AE934B9398FD3378B130D /* ServiceKeyWorkerKeychainIntegrationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ServiceKeyWorkerKeychainIntegrationTests.swift; sourceTree = "<group>"; };
 		8407BD1C23E135B90018ABEA /* PublicKeyEncryptionAlgorithm+StringInitializable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PublicKeyEncryptionAlgorithm+StringInitializable.swift"; sourceTree = "<group>"; };
 		841145112343214800D3612A /* AnyError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnyError.swift; sourceTree = "<group>"; };
@@ -1068,7 +1070,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				5D22F3DE2C1A3A4000AE54C9 /* (null) in Frameworks */,
+				5D22F3DE2C1A3A4000AE54C9 /* BuildFile in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1500,6 +1502,7 @@
 				9F7ADB5F2B6CB0E700532663 /* MockBlockedAddressRepository.swift */,
 				5DD45E082C28FC85004E2979 /* MockDeviceKeyWorker.swift */,
 				84B2605A2488B14700E99401 /* MockDomainRepository.swift */,
+				7B125F331F1E99EDB2FE3B9F /* MockDraftSealingService.swift */,
 				84B25FE42485FF6600E99401 /* MockEmailAccountRepository.swift */,
 				AD27E7822F285EE60070F79F /* MockEmailAliasRepository.swift */,
 				958DC134291B0CE4003562C8 /* MockEmailConfigurationDataRepository.swift */,
@@ -3538,6 +3541,7 @@
 				5DD45E092C28FC85004E2979 /* MockDeviceKeyWorker.swift in Sources */,
 				AD02AA212F32C1A600D31728 /* MockDisableEmailAliasUseCase.swift in Sources */,
 				84B2605B2488B14700E99401 /* MockDomainRepository.swift in Sources */,
+				8B77E050E7CFB74228F3010F /* MockDraftSealingService.swift in Sources */,
 				84B25FE52485FF6600E99401 /* MockEmailAccountRepository.swift in Sources */,
 				AD27E7832F285EE60070F79F /* MockEmailAliasRepository.swift in Sources */,
 				958DC135291B0CE4003562C8 /* MockEmailConfigurationDataRepository.swift in Sources */,

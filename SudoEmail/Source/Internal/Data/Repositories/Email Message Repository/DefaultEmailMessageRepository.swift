@@ -28,6 +28,11 @@ class DefaultEmailMessageRepository: EmailMessageRepository {
 
         /// The name of the metadata field for S3 object crypto algorithm
         static let algorithmMetadataName = "algorithm"
+
+        /// The name of the metadata field for a draft's wrapped per-draft key. Only present on
+        /// drafts sealed with a per-draft key; absent on legacy drafts sealed directly with the
+        /// device key.
+        static let wrappedKeyMetadataName = "wrapped-key"
     }
 
     // MARK: - Properties
@@ -60,6 +65,9 @@ class DefaultEmailMessageRepository: EmailMessageRepository {
     /// Cryptographic key worker for this device
     let deviceKeyWorker: DeviceKeyWorker
 
+    /// Service used to wrap/unwrap per-draft keys and unseal draft bodies.
+    let draftSealingService: DraftSealingService
+
     /// S3 client for uploading email messages to the user's S3 transient bucket.
     let s3Worker: AWSS3Worker
 
@@ -90,6 +98,7 @@ class DefaultEmailMessageRepository: EmailMessageRepository {
         rfc822MessageDataProcessor: Rfc822MessageDataProcessor,
         deviceKeyWorker: DeviceKeyWorker,
         emailMessageBodyCache: EmailMessageBodyCache,
+        draftSealingService: DraftSealingService? = nil,
         logger: SudoLogging.Logger = .emailSDKLogger
     ) {
         self.unsealer = unsealer
@@ -103,6 +112,7 @@ class DefaultEmailMessageRepository: EmailMessageRepository {
         self.rfc822MessageDataProcessor = rfc822MessageDataProcessor
         self.deviceKeyWorker = deviceKeyWorker
         self.emailMessageBodyCache = emailMessageBodyCache
+        self.draftSealingService = draftSealingService ?? DefaultDraftSealingService(deviceKeyWorker: deviceKeyWorker, logger: logger)
         self.logger = logger
     }
 
@@ -279,6 +289,25 @@ class DefaultEmailMessageRepository: EmailMessageRepository {
         id: String?,
         emailAliasId: String?
     ) async throws -> DraftEmailMessageMetadataEntity {
+        let (metadata, _) = try await sealAndUploadDraft(
+            rfc822Data: rfc822Data,
+            senderEmailAddressId: senderEmailAddressId,
+            id: id,
+            emailAliasId: emailAliasId
+        )
+        return metadata
+    }
+
+    /// Seals `rfc822Data` under a per-draft key and uploads it, returning both the draft's
+    /// metadata and the (unwrapped) per-draft key it was sealed with, so callers that need the
+    /// key - such as `scheduleSendDraftMessage`'s legacy-upgrade path - don't have to re-fetch
+    /// and re-unwrap it from S3 immediately after uploading it.
+    private func sealAndUploadDraft(
+        rfc822Data: Data,
+        senderEmailAddressId: String,
+        id: String?,
+        emailAliasId: String?
+    ) async throws -> (metadata: DraftEmailMessageMetadataEntity, perDraftKey: Data) {
         guard let symmetricKeyId = try deviceKeyWorker.getCurrentSymmetricKeyId() else {
             throw SudoEmailError.keyNotFound
         }
@@ -289,16 +318,20 @@ class DefaultEmailMessageRepository: EmailMessageRepository {
         s3KeyPrefix = addEmailMaskIdToS3KeyPrefix(prefix: s3KeyPrefix, emailAliasId: emailAliasId)
         let draftId = id ?? UUID().uuidString
         let s3Key = "\(s3KeyPrefix)/\(draftId)"
-        let sealedRfc822String = try deviceKeyWorker.sealString(
-            rfc822Data,
-            withKeyId: symmetricKeyId
-        )
-        guard let sealedRfc822Data = sealedRfc822String.data(using: .utf8) else {
+
+        let perDraftKey = try await getOrCreatePerDraftKey(existingS3Key: id != nil ? s3Key : nil, deviceKeyId: symmetricKeyId)
+        let wrappedKey = try draftSealingService.wrapPerDraftKey(perDraftKey, deviceKeyId: symmetricKeyId)
+        // The S3 object body is base64 text of the ciphertext (not raw ciphertext bytes), matching
+        // what `getDraft`'s unseal path and the backend's `unsealWithSymmetricKeyData` (used when
+        // scheduling a send) both expect.
+        let encryptedRfc822Data = try deviceKeyWorker.encryptWithSymmetricKey(perDraftKey, data: rfc822Data, initVector: nil)
+        guard let sealedRfc822Data = encryptedRfc822Data.base64EncodedString().data(using: .utf8) else {
             throw SudoEmailError.decodingError
         }
         let encryptionMetadata: [String: String] = [
             Defaults.keyIdMetadataName: symmetricKeyId,
-            Defaults.algorithmMetadataName: DefaultDeviceKeyWorker.Defaults.symmetricAlgorithm
+            Defaults.algorithmMetadataName: DefaultDeviceKeyWorker.Defaults.symmetricAlgorithm,
+            Defaults.wrappedKeyMetadataName: wrappedKey
         ]
         try await s3Worker.upload(
             data: sealedRfc822Data,
@@ -313,7 +346,34 @@ class DefaultEmailMessageRepository: EmailMessageRepository {
             throw SudoEmailError.internalError("updatedAt not set for draft.")
         }
 
-        return DraftEmailMessageMetadataEntity(id: draftId, emailAddressId: senderEmailAddressId, updatedAt: updatedAt, emailAliasId: emailAliasId)
+        let metadata = DraftEmailMessageMetadataEntity(
+            id: draftId,
+            emailAddressId: senderEmailAddressId,
+            updatedAt: updatedAt,
+            emailAliasId: emailAliasId
+        )
+        return (metadata, perDraftKey)
+    }
+
+    /// Returns the per-draft key to seal a draft with: the existing one (unwrapped), if `existingS3Key`
+    /// points at a draft that was already sealed with a per-draft key, otherwise a freshly generated one.
+    ///
+    /// Reusing the existing key when updating a draft ensures editing a draft doesn't invalidate a
+    /// pending scheduled send, which would otherwise have the old (now-discarded) per-draft key.
+    private func getOrCreatePerDraftKey(existingS3Key: String?, deviceKeyId: String) async throws -> Data {
+        if let existingS3Key {
+            var existing: S3ObjectEntity?
+            do {
+                existing = try await s3Worker.getObject(bucket: emailBucket, key: existingS3Key)
+            } catch AWSS3WorkerError.noSuchKey {
+                existing = nil
+            }
+            if let wrappedKey = existing?.metadata?[Defaults.wrappedKeyMetadataName] {
+                let existingDeviceKeyId = existing?.metadata?[Defaults.keyIdMetadataName] ?? deviceKeyId
+                return try draftSealingService.unwrapPerDraftKey(wrappedKey, deviceKeyId: existingDeviceKeyId)
+            }
+        }
+        return try deviceKeyWorker.createRandomData(DefaultDeviceKeyWorker.Defaults.aesKeySize / 8)
     }
 
     func deleteDraft(
@@ -358,21 +418,49 @@ class DefaultEmailMessageRepository: EmailMessageRepository {
             throw SudoEmailError.decodingError
         }
 
-        guard let symmetricKey = try deviceKeyWorker.getSymmetricKey(keyId: keyId) else {
-            logger.error("Could not find symmetric key \(keyId)")
-            throw SudoEmailError.keyNotFound
+        let perDraftKey: Data
+        if let wrappedKey = downloaded.metadata?[Defaults.wrappedKeyMetadataName] {
+            perDraftKey = try draftSealingService.unwrapPerDraftKey(wrappedKey, deviceKeyId: keyId)
+        } else {
+            // Legacy draft, sealed directly with the device key and never upgraded to a per-draft
+            // key. Upgrade it now: unseal with the device key, then reseal under a new per-draft
+            // key via saveDraft, so only the per-draft key - never the device key - is sent below.
+            perDraftKey = try await upgradeLegacyDraftToPerDraftKey(
+                sealedData: downloaded.body,
+                deviceKeyId: keyId,
+                input: input
+            )
         }
+        let encodedPerDraftKey = perDraftKey.base64EncodedString()
 
         let scheduleSendDraftMessageInput = GraphQL.ScheduleSendDraftMessageInput(
             draftMessageKey: s3Key,
             emailAddressId: input.emailAddressId,
             emailMaskId: input.emailAliasId.map { Optional($0) },
             sendAtEpochMs: input.sendAt.millisecondsSince1970,
-            symmetricKey: symmetricKey
+            symmetricKey: encodedPerDraftKey
         )
         let mutation = GraphQL.ScheduleSendDraftMessageMutation(input: scheduleSendDraftMessageInput)
         let result = try await perform(mutation)
         return try ScheduledDraftMessageEntityTransformer().transform(result.scheduleSendDraftMessage)
+    }
+
+    /// Upgrades a legacy draft (sealed directly with the device key, no per-draft key) in place:
+    /// unseals it with the device key, then re-saves it via `saveDraft` so it is sealed under a
+    /// freshly generated per-draft key. Returns the new per-draft key.
+    private func upgradeLegacyDraftToPerDraftKey(
+        sealedData: Data,
+        deviceKeyId: String,
+        input: ScheduleSendDraftMessageInput
+    ) async throws -> Data {
+        let unsealedData = try draftSealingService.unsealLegacyBody(sealedData: sealedData, deviceKeyId: deviceKeyId)
+        let (_, perDraftKey) = try await sealAndUploadDraft(
+            rfc822Data: unsealedData,
+            senderEmailAddressId: input.emailAddressId,
+            id: input.id,
+            emailAliasId: input.emailAliasId
+        )
+        return perDraftKey
     }
 
     func cancelScheduledDraftMessage(
@@ -615,17 +703,19 @@ class DefaultEmailMessageRepository: EmailMessageRepository {
         guard let keyId = downloaded.metadata?[Defaults.keyIdMetadataName] else {
             throw SudoEmailError.decodingError
         }
-        guard let algorithm = downloaded.metadata?[Defaults.algorithmMetadataName] else {
+        guard (downloaded.metadata?[Defaults.algorithmMetadataName]) != nil else {
             throw SudoEmailError.decodingError
         }
-        guard let sealedString = String(data: sealedData, encoding: .utf8) else {
+
+        let unsealedData: Data
+        if let wrappedKey = downloaded.metadata?[Defaults.wrappedKeyMetadataName] {
+            unsealedData = try draftSealingService.unsealBody(sealedData: sealedData, wrappedKey: wrappedKey, deviceKeyId: keyId)
+        } else {
+            unsealedData = try draftSealingService.unsealLegacyBody(sealedData: sealedData, deviceKeyId: keyId)
+        }
+        guard let unsealedString = String(data: unsealedData, encoding: .utf8) else {
             throw SudoEmailError.decodingError
         }
-        let unsealedString = try deviceKeyWorker.unsealString(
-            sealedString,
-            withKeyId: keyId,
-            algorithm: algorithm
-        )
 
         var parsedMessage = try rfc822MessageDataProcessor.decodeInternetMessageData(input: unsealedString)
 
